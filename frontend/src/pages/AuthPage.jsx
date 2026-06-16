@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 
-function Field({ id, label, name, type = 'text', placeholder, form, setForm, errors }) {
+function Field({ id, label, name, type = 'text', placeholder, form, setForm, errors, inputMode, pattern }) {
   return (
     <div>
       <label className="text-xs font-semibold tracking-widest uppercase mb-2 block" style={{ color: 'var(--text-muted)' }}>{label}</label>
@@ -13,6 +13,8 @@ function Field({ id, label, name, type = 'text', placeholder, form, setForm, err
         value={form[name]}
         onChange={e => setForm(f => ({ ...f, [name]: e.target.value }))}
         autoComplete={type === 'password' ? 'new-password' : undefined}
+        inputMode={inputMode}
+        pattern={pattern}
         className={`w-full px-4 py-3.5 rounded-xl text-sm outline-none transition-all bg-[var(--bg-secondary)] text-[var(--text-primary)] font-[DM Sans] ${errors[name] ? 'border border-[#EF4444]' : 'border border-[var(--border)]'} focus:border-[var(--gold)]`}
       />
       {errors[name] && <p className="text-xs mt-1.5" style={{ color: '#EF4444' }}>{errors[name]}</p>}
@@ -97,7 +99,7 @@ export default function AuthPage({ mode = 'login' }) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!isLogin && <Field id="auth-name" label="Full Name" name="name" placeholder="Priya Sharma" form={form} setForm={setForm} errors={errors} />}
           <Field id="auth-email" label="Email" name="email" type="email" placeholder="hello@example.com" form={form} setForm={setForm} errors={errors} />
-          {!isLogin && <Field id="auth-phone" label="Phone (optional)" name="phone" type="tel" placeholder="9876543210" form={form} setForm={setForm} errors={errors} />}
+          {!isLogin && <Field id="auth-phone" label="Phone (optional)" name="phone" type="tel" placeholder="9876543210" form={form} setForm={setForm} errors={errors} inputMode="tel" pattern="[+0-9\s\-]{7,20}" />}
           <Field id="auth-password" label="Password" name="password" type="password" placeholder="********" form={form} setForm={setForm} errors={errors} />
           {!isLogin && <Field id="auth-confirm" label="Confirm Password" name="confirm" type="password" placeholder="********" form={form} setForm={setForm} errors={errors} />}
 

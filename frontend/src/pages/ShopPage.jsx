@@ -110,6 +110,10 @@ export default function ShopPage() {
   });
 
   const sorted = [...filtered].sort((a, b) => {
+    // Always push out-of-stock products to the bottom
+    const aOOS = (a.stock ?? 1) <= 0 ? 1 : 0;
+    const bOOS = (b.stock ?? 1) <= 0 ? 1 : 0;
+    if (aOOS !== bOOS) return aOOS - bOOS;
     if (sortBy === 'price-asc') return a.price - b.price;
     if (sortBy === 'price-desc') return b.price - a.price;
     if (sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);

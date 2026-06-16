@@ -662,6 +662,8 @@ export default function AdminDashboard() {
     { id: 'artifacts', label: 'Artifacts', icon: '⚱️' },
     { id: 'orders', label: 'Orders', icon: '📜' },
     { id: 'seals', label: 'Coupons', icon: '◎' },
+    { id: 'analytics', label: 'Support Analytics', icon: '📊' },
+    { id: 'settings', label: 'Admin Settings', icon: '⚙️' },
   ];
 
   return (
@@ -726,12 +728,16 @@ export default function AdminDashboard() {
             <h1 style={{ fontFamily: 'var(--font-cinzel)', fontSize: 28, color: 'var(--parchment)', letterSpacing: '0.1em', fontWeight: 500 }}>
               {activeTab === 'dashboard' ? 'Royal Dashboard' :
                activeTab === 'artifacts' ? 'The Treasury — Artifact Registry' :
-               activeTab === 'seals' ? 'Royal Seals & Coupons' : 'Order Scrolls'}
+               activeTab === 'seals' ? 'Royal Seals & Coupons' :
+               activeTab === 'analytics' ? 'Support Analytics' :
+               activeTab === 'settings' ? 'Admin Settings' : 'Order Scrolls'}
             </h1>
             <p style={{ fontFamily: 'var(--font-arabic)', fontSize: 14, color: 'var(--text-muted)', marginTop: 4, direction: 'rtl', textAlign: 'left' }}>
               {activeTab === 'dashboard' ? 'لوحة التحكم الملكية' :
                activeTab === 'artifacts' ? 'سجل القطع الأثرية' :
-               activeTab === 'orders' ? 'طلبات المشترين' : 'قسائم الخصم الملكية'}
+               activeTab === 'orders' ? 'طلبات المشترين' :
+               activeTab === 'analytics' ? 'تحليلات الدعم' :
+               activeTab === 'settings' ? 'إعدادات الإدارة' : 'قسائم الخصم الملكية'}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -1198,7 +1204,317 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+
+        {/* SUPPORT ANALYTICS TAB */}
+        {activeTab === 'analytics' && (
+          <SupportAnalyticsTab />
+        )}
+
+        {/* ADMIN SETTINGS TAB */}
+        {activeTab === 'settings' && (
+          <AdminSettingsTab />
+        )}
       </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   SUPPORT ANALYTICS TAB
+───────────────────────────────────────────── */
+function SupportAnalyticsTab() {
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState('');
+  const API_BASE = '/api';
+
+  const loadLogs = async () => {
+    setLoading(true);
+    try {
+      const csrf = localStorage.getItem('alfaras-csrf-token') || '';
+      const res = await fetch(`${API_BASE}/admin.php?action=support_analytics`, {
+        headers: { 'X-CSRF-Token': csrf }
+      });
+      const data = await res.json();
+      setLogs(data.logs || []);
+    } catch {}
+    setLoading(false);
+  };
+
+  const deleteLog = async (id) => {
+    if (!window.confirm('Archive this log to CSV and delete it?')) return;
+    try {
+      const csrf = localStorage.getItem('alfaras-csrf-token') || '';
+      await fetch(`${API_BASE}/admin.php?action=delete_verification_log`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ id }),
+      });
+      setMsg('Log archived to CSV and deleted.');
+      loadLogs();
+    } catch { setMsg('Failed to delete log.'); }
+  };
+
+  const clearAll = async () => {
+    if (!window.confirm('Archive ALL logs to CSV and clear them? This cannot be undone.')) return;
+    try {
+      const csrf = localStorage.getItem('alfaras-csrf-token') || '';
+      await fetch(`${API_BASE}/admin.php?action=clear_all_verification_logs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({}),
+      });
+      setMsg('All logs archived and cleared.');
+      loadLogs();
+    } catch { setMsg('Failed to clear logs.'); }
+  };
+
+  useEffect(() => { loadLogs(); }, []);
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h2 style={{ fontFamily: 'var(--font-cinzel)', fontSize: 18, color: 'var(--parchment)', letterSpacing: '0.1em' }}>Verification Logs</h2>
+          <p style={{ fontFamily: "'Cairo', sans-serif", fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Deleted logs are automatically archived to CSV before removal</p>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <a
+            href="/api/export.php?type=deleted_audit_logs"
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              fontFamily: "'Cairo', sans-serif", fontSize: 11, color: 'var(--gold)',
+              border: '1px solid rgba(196,155,58,0.3)', padding: '8px 16px',
+              textDecoration: 'none', transition: 'all 0.2s',
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+            }}
+          >
+            ⬇ Download Archived CSV
+          </a>
+          <button
+            onClick={clearAll}
+            style={{
+              fontFamily: "'Cairo', sans-serif", fontSize: 11, color: '#EF4444',
+              border: '1px solid rgba(239,68,68,0.3)', background: 'none',
+              padding: '8px 16px', cursor: 'pointer', transition: 'all 0.2s',
+            }}
+          >
+            Clear All Logs
+          </button>
+        </div>
+      </div>
+
+      {msg && (
+        <div style={{ background: 'rgba(196,155,58,0.08)', border: '1px solid rgba(196,155,58,0.2)', padding: '10px 16px', marginBottom: 20, fontFamily: "'Cairo', sans-serif", fontSize: 12, color: 'var(--gold)' }}>
+          {msg}
+        </div>
+      )}
+
+      {loading ? (
+        <p style={{ fontFamily: "'Cairo', sans-serif", fontSize: 13, color: 'var(--text-muted)' }}>Loading logs…</p>
+      ) : logs.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--obsidian-3)', border: '1px solid var(--border)' }}>
+          <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: 14, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>No verification logs found</p>
+          <p style={{ fontFamily: "'Cairo', sans-serif", fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>All clear — no pending verifications</p>
+        </div>
+      ) : (
+        <div style={{ overflowX: 'auto', background: 'var(--obsidian-3)', border: '1px solid var(--border)' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: 'var(--obsidian-2)' }}>
+                {['Order Code', 'Verified', 'Differences', 'Date', 'Action'].map(h => (
+                  <th key={h} style={{ padding: '12px 16px', textAlign: 'left', fontFamily: "'Cairo', sans-serif", fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 500 }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((log, i) => (
+                <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <td style={{ padding: '12px 16px', fontFamily: "'Cairo', sans-serif", fontSize: 12, color: 'var(--gold)' }}>{log.order_code}</td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <span style={{ fontSize: 9, padding: '3px 8px', border: `1px solid ${log.is_verified ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, color: log.is_verified ? '#10B981' : '#EF4444', fontFamily: "'Cairo', sans-serif", letterSpacing: '0.1em' }}>
+                      {log.is_verified ? 'VERIFIED' : 'FAILED'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 16px', fontFamily: "'Cairo', sans-serif", fontSize: 11, color: 'var(--text-secondary)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{log.differences || '—'}</td>
+                  <td style={{ padding: '12px 16px', fontFamily: "'Cairo', sans-serif", fontSize: 11, color: 'var(--text-muted)' }}>{log.created_at?.slice(0, 10)}</td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <button
+                      onClick={() => deleteLog(log.id)}
+                      style={{ background: 'none', border: '1px solid rgba(239,68,68,0.3)', color: '#EF4444', fontFamily: "'Cairo', sans-serif", fontSize: 10, padding: '4px 10px', cursor: 'pointer', letterSpacing: '0.05em' }}
+                    >
+                      Archive & Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   ADMIN SETTINGS TAB
+───────────────────────────────────────────── */
+function AdminSettingsTab() {
+  const [settings, setSettings] = useState({});
+  const [saved, setSaved] = useState('');
+  const [loading, setLoading] = useState(true);
+  const API_BASE = '/api';
+
+  useEffect(() => {
+    const csrf = localStorage.getItem('alfaras-csrf-token') || '';
+    fetch(`${API_BASE}/settings.php`, { headers: { 'X-CSRF-Token': csrf } })
+      .then(r => r.json())
+      .then(d => { setSettings(d.settings || {}); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const save = async (section, data) => {
+    try {
+      const csrf = localStorage.getItem('alfaras-csrf-token') || '';
+      const res = await fetch(`${API_BASE}/settings.php`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ section, ...data }),
+      });
+      const result = await res.json();
+      setSaved(result.message || 'Settings saved.');
+      setTimeout(() => setSaved(''), 3000);
+    } catch { setSaved('Failed to save settings.'); }
+  };
+
+  const SettingSection = ({ title, arabicTitle, children }) => (
+    <div style={{ background: 'var(--obsidian-3)', border: '1px solid var(--border)', marginBottom: 20, overflow: 'hidden' }}>
+      <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', background: 'var(--obsidian-2)' }}>
+        <h3 style={{ fontFamily: 'var(--font-cinzel)', fontSize: 13, color: 'var(--parchment)', letterSpacing: '0.15em', fontWeight: 500 }}>{title}</h3>
+        {arabicTitle && <p style={{ fontFamily: 'var(--font-arabic)', fontSize: 13, color: 'var(--gold)', opacity: 0.6, direction: 'rtl', marginTop: 2 }}>{arabicTitle}</p>}
+      </div>
+      <div style={{ padding: '20px 24px' }}>{children}</div>
+    </div>
+  );
+
+  const Field = ({ label, name, type = 'text', placeholder }) => (
+    <div style={{ marginBottom: 16 }}>
+      <label style={{ display: 'block', fontFamily: "'Cairo', sans-serif", fontSize: 11, color: 'var(--text-secondary)', marginBottom: 6, letterSpacing: '0.05em', textTransform: 'uppercase' }}>{label}</label>
+      <input
+        type={type}
+        placeholder={placeholder}
+        value={settings[name] || ''}
+        onChange={e => setSettings(s => ({ ...s, [name]: e.target.value }))}
+        style={{ width: '100%', padding: '10px 14px', background: 'var(--obsidian-2)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none', fontFamily: "'Cairo', sans-serif", fontSize: 13 }}
+      />
+    </div>
+  );
+
+  if (loading) return <p style={{ fontFamily: "'Cairo', sans-serif", fontSize: 13, color: 'var(--text-muted)' }}>Loading settings…</p>;
+
+  return (
+    <div style={{ maxWidth: 720 }}>
+      {saved && (
+        <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', padding: '10px 16px', marginBottom: 20, fontFamily: "'Cairo', sans-serif", fontSize: 12, color: '#10B981' }}>
+          ✓ {saved}
+        </div>
+      )}
+
+      {/* Store Information */}
+      <SettingSection title="Store Information" arabicTitle="معلومات المتجر">
+        <Field label="Store Name" name="store_name" placeholder="ALFARAS" />
+        <Field label="Store Email" name="store_email" type="email" placeholder="contact@alfaras.com" />
+        <Field label="Store Phone" name="store_phone" type="tel" placeholder="+91 98765 43210" />
+        <Field label="Store Address" name="store_address" placeholder="Mumbai, India" />
+        <Field label="WhatsApp Number" name="whatsapp_number" type="tel" placeholder="+91 98765 43210" />
+        <button
+          onClick={() => save('store', { store_name: settings.store_name, store_email: settings.store_email, store_phone: settings.store_phone, store_address: settings.store_address, whatsapp_number: settings.whatsapp_number })}
+          className="btn-seal btn-seal-dark"
+          style={{ padding: '10px 24px', marginTop: 4 }}
+        >
+          Save Store Info
+        </button>
+      </SettingSection>
+
+      {/* Order Settings */}
+      <SettingSection title="Order Settings" arabicTitle="إعدادات الطلبات">
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ display: 'block', fontFamily: "'Cairo', sans-serif", fontSize: 11, color: 'var(--text-secondary)', marginBottom: 6, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Default Order Channel</label>
+          <select
+            value={settings.default_channel || 'online'}
+            onChange={e => setSettings(s => ({ ...s, default_channel: e.target.value }))}
+            style={{ width: '100%', padding: '10px 14px', background: 'var(--obsidian-2)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none', fontFamily: "'Cairo', sans-serif", fontSize: 13 }}
+          >
+            <option value="online">Online</option>
+            <option value="offline">Offline / Walk-in</option>
+          </select>
+        </div>
+        <Field label="Free Shipping Threshold (₹)" name="free_shipping_threshold" type="number" placeholder="2000" />
+        <Field label="Shipping Fee (₹)" name="shipping_fee" type="number" placeholder="150" />
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={settings.cod_enabled === 'true' || settings.cod_enabled === true}
+              onChange={e => setSettings(s => ({ ...s, cod_enabled: e.target.checked }))}
+              style={{ width: 16, height: 16, accentColor: 'var(--gold)' }}
+            />
+            <span style={{ fontFamily: "'Cairo', sans-serif", fontSize: 13, color: 'var(--text-primary)' }}>Enable Cash on Delivery (COD)</span>
+          </label>
+        </div>
+        <button
+          onClick={() => save('orders', { default_channel: settings.default_channel, free_shipping_threshold: settings.free_shipping_threshold, shipping_fee: settings.shipping_fee, cod_enabled: settings.cod_enabled })}
+          className="btn-seal btn-seal-dark"
+          style={{ padding: '10px 24px', marginTop: 4 }}
+        >
+          Save Order Settings
+        </button>
+      </SettingSection>
+
+      {/* Notification Settings */}
+      <SettingSection title="Email Notifications" arabicTitle="إشعارات البريد الإلكتروني">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
+          {[
+            { key: 'notify_new_order', label: 'New Order Received' },
+            { key: 'notify_order_shipped', label: 'Order Shipped (to customer)' },
+            { key: 'notify_low_stock', label: 'Low Stock Alert' },
+            { key: 'notify_contact_form', label: 'Contact Form Submission' },
+          ].map(({ key, label }) => (
+            <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={settings[key] === 'true' || settings[key] === true}
+                onChange={e => setSettings(s => ({ ...s, [key]: e.target.checked }))}
+                style={{ width: 16, height: 16, accentColor: 'var(--gold)' }}
+              />
+              <span style={{ fontFamily: "'Cairo', sans-serif", fontSize: 13, color: 'var(--text-primary)' }}>{label}</span>
+            </label>
+          ))}
+        </div>
+        <button
+          onClick={() => save('notifications', { notify_new_order: settings.notify_new_order, notify_order_shipped: settings.notify_order_shipped, notify_low_stock: settings.notify_low_stock, notify_contact_form: settings.notify_contact_form })}
+          className="btn-seal btn-seal-dark"
+          style={{ padding: '10px 24px' }}
+        >
+          Save Notification Settings
+        </button>
+      </SettingSection>
+
+      {/* Danger Zone */}
+      <SettingSection title="Danger Zone" arabicTitle="منطقة الخطر">
+        <p style={{ fontFamily: "'Cairo', sans-serif", fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
+          Destructive actions that cannot be undone. Use with caution.
+        </p>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <button
+            onClick={() => { if (window.confirm('Clear all verification logs? They will be archived to CSV first.')) { const csrf = localStorage.getItem('alfaras-csrf-token') || ''; fetch('/api/admin.php?action=clear_all_verification_logs', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({}) }).then(() => alert('Logs archived and cleared.')); } }}
+            style={{ background: 'none', border: '1px solid rgba(239,68,68,0.4)', color: '#EF4444', fontFamily: "'Cairo', sans-serif", fontSize: 11, padding: '8px 16px', cursor: 'pointer' }}
+          >
+            Clear All Verification Logs
+          </button>
+        </div>
+      </SettingSection>
     </div>
   );
 }
