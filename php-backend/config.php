@@ -132,16 +132,68 @@ function db(): PDO
     return $pdo;
 }
 
-// Response helper
-function respond(array $payload, int $status = 200): void
+// Currency helpers — amounts stored as fils (1 KWD = 1000 fils; 1 KWD ≈ 310 INR)
+define('FILS_PER_KWD', 1000);
+define('INR_PER_KWD', 310);
+
+if (!function_exists('get_setting')) {
+    function get_setting(string $key, string $default = ''): string
+    {
+        try {
+            $stmt = db()->prepare('SELECT setting_value FROM settings WHERE setting_key = ? LIMIT 1');
+            $stmt->execute([$key]);
+            $row = $stmt->fetch();
+            if ($row !== false && $row['setting_value'] !== null) {
+                return (string) $row['setting_value'];
+            }
+        } catch (Throwable $e) {
+            // Table may not exist yet — fall through to default
+        }
+        return $default;
+    }
+}
+
+function parse_fils_setting(string $value, int $defaultFils): int
 {
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
-    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-    echo json_encode($payload, JSON_UNESCAPED_SLASHES);
-    exit;
+    $val = trim($value);
+    if ($val === '') {
+        return $defaultFils;
+    }
+    $num = (float) $val;
+    if ($num <= 0) {
+        return $defaultFils;
+    }
+    // Legacy KWD decimal values (e.g. "2.000") vs fils (e.g. "2000")
+    if ($num < 1000) {
+        return (int) round($num * FILS_PER_KWD);
+    }
+    return (int) round($num);
+}
+
+function format_kwd(int|float $fils): string
+{
+    return 'KWD ' . number_format(((int) $fils) / FILS_PER_KWD, 3);
+}
+
+function compute_shipping_fils(int $subtotal): int
+{
+    $threshold = parse_fils_setting(get_setting('free_shipping_threshold', '15000'), 15000);
+    $fee = parse_fils_setting(get_setting('shipping_fee_default', '2000'), 2000);
+    return $subtotal >= $threshold ? 0 : $fee;
+}
+
+// Response helper
+if (!function_exists('respond')) {
+    function respond(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Access-Control-Allow-Origin: *');
+        header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
+        header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+        echo json_encode($payload, JSON_UNESCAPED_SLASHES);
+        exit;
+    }
 }
 
 // Parse request payload
@@ -170,6 +222,7 @@ function public_user(array $user): array
         'email' => $user['email'],
         'phone' => $user['phone'],
         'isAdmin' => (bool) $user['is_admin'],
+        'quizAnswers' => !empty($user['quiz_answers']) ? json_decode((string)$user['quiz_answers'], true) : null,
     ];
 }
 

@@ -8,7 +8,9 @@ export default function ProductCard({ product }) {
 
   if (!product) return null;
 
-  const isOutOfStock = product.stock <= 0;
+  const isOutOfStock = (product.sizes && Array.isArray(product.sizes) && product.sizes.length > 0)
+    ? product.sizes.every(s => (parseInt(s.stock) || 0) <= 0 || !!s.outOfStock)
+    : (product.stock <= 0);
 
   const user = JSON.parse(localStorage.getItem('alfaras-user') || 'null');
   const isAdmin = user && user.isAdmin;

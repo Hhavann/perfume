@@ -1,0 +1,19 @@
+[2026-06-15 11:31:55] OTP cleanup: removed 0 expired rows.
+[2026-06-15 11:31:55] OTP cleanup: removed 0 stale verified rows.
+[2026-06-15 11:31:55] Starting email retry run. max_retry=5
+[2026-06-15 11:31:55] Fetched 0 rows to process.
+[2026-06-15 11:31:55] Processed 0 emails: 0 sent, 0 failed.
+[2026-06-15 12:00:44] OTP cleanup: removed 0 expired rows.
+[2026-06-15 12:00:44] OTP cleanup: removed 0 stale verified rows.
+[2026-06-15 12:00:44] Starting email retry run. max_retry=5
+[2026-06-15 12:00:44] Fetched 1 rows to process.
+[2026-06-15 12:00:44] Processing queue id=1, email=thiyaneshwarb0303@gmail.com, subject="Your ALFARAS Order #OFL2606157851", retry_count=0
+[2026-06-15 12:00:45]   FAILED [FAILED]: email id=1 to thiyaneshwarb0303@gmail.com. Reason: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sent_at' in 'field list'
+[2026-06-15 12:00:45] Processed 1 emails: 0 sent, 1 failed.
+[2026-06-15 12:02:31] OTP cleanup: removed 0 expired rows.
+[2026-06-15 12:02:31] OTP cleanup: removed 0 stale verified rows.
+[2026-06-15 12:02:31] Starting email retry run. max_retry=5
+[2026-06-15 12:02:31] Fetched 1 rows to process.
+[2026-06-15 12:02:31] Processing queue id=1, email=thiyaneshwarb0303@gmail.com, subject="Your ALFARAS Order #OFL2606157851", retry_count=1
+[2026-06-15 12:02:32]   SUCCESS: email id=1 sent to thiyaneshwarb0303@gmail.com.
+[2026-06-15 12:02:32] Processed 1 emails: 1 sent, 0 failed.

@@ -1,0 +1,16 @@
+# Disable PHP and script execution in the uploads directory for security hardening
+<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|pl|py|jsp|asp|sh|cgi|js)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Explicitly disable engine for PHP if supported
+<IfModule mod_php5.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>

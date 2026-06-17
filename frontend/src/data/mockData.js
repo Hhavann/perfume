@@ -470,10 +470,10 @@ export const SCENT_QUIZ_QUESTIONS = [
     question: 'Which ancient court would you have served?',
     arabicQuestion: 'في أي بلاط ملكي قديم كنت ستخدم؟',
     options: [
-      { value: 'oud', label: 'The Ottoman Palace', arabicLabel: 'البلاط العثماني', description: 'Dark, commanding, sovereign', emoji: '🏰' },
-      { value: 'rose', label: 'The Persian Garden', arabicLabel: 'الحديقة الفارسية', description: 'Romantic, refined, ethereal', emoji: '🌹' },
-      { value: 'amber', label: 'The Arabian Caravan', arabicLabel: 'القافلة العربية', description: 'Warm, adventurous, golden', emoji: '🐪' },
-      { value: 'musk', label: 'The Sacred Mosque', arabicLabel: 'المسجد الشريف', description: 'Pure, sacred, timeless', emoji: '🕌' },
+      { value: 'oud', label: 'The Ottoman Palace', arabicLabel: 'البلاط العثماني', description: 'Dark, commanding, sovereign', emoji: '◈' },
+      { value: 'rose', label: 'The Persian Garden', arabicLabel: 'الحديقة الفارسية', description: 'Romantic, refined, ethereal', emoji: '✿' },
+      { value: 'amber', label: 'The Arabian Caravan', arabicLabel: 'القافلة العربية', description: 'Warm, adventurous, golden', emoji: '▲' },
+      { value: 'musk', label: 'The Sacred Mosque', arabicLabel: 'المسجد الشريف', description: 'Pure, sacred, timeless', emoji: '❈' },
     ],
   },
   {
@@ -481,10 +481,10 @@ export const SCENT_QUIZ_QUESTIONS = [
     question: 'What time do you wear your scent?',
     arabicQuestion: 'متى ترتدي عطرك؟',
     options: [
-      { value: 'dawn', label: 'At Dawn', arabicLabel: 'عند الفجر', description: 'Fresh, light, awakening', emoji: '🌅' },
-      { value: 'night', label: 'By Night', arabicLabel: 'في الليل', description: 'Dark, mysterious, deep', emoji: '🌙' },
-      { value: 'ceremony', label: 'For Ceremonies', arabicLabel: 'للمناسبات', description: 'Rich, layered, memorable', emoji: '✨' },
-      { value: 'always', label: 'Always', arabicLabel: 'دائماً', description: 'Signature, balanced, timeless', emoji: '♾️' },
+      { value: 'dawn', label: 'At Dawn', arabicLabel: 'عند الفجر', description: 'Fresh, light, awakening', emoji: '☼' },
+      { value: 'night', label: 'By Night', arabicLabel: 'في الليل', description: 'Dark, mysterious, deep', emoji: '☾' },
+      { value: 'ceremony', label: 'For Ceremonies', arabicLabel: 'للمناسبات', description: 'Rich, layered, memorable', emoji: '✧' },
+      { value: 'always', label: 'Always', arabicLabel: 'دائماً', description: 'Signature, balanced, timeless', emoji: '∞' },
     ],
   },
   {
@@ -492,18 +492,15 @@ export const SCENT_QUIZ_QUESTIONS = [
     question: 'Which element speaks to your soul?',
     arabicQuestion: 'أي عنصر يتحدث إلى روحك؟',
     options: [
-      { value: 'oud', label: 'Ancient Wood', arabicLabel: 'الخشب القديم', emoji: '🌳' },
-      { value: 'musk', label: 'Sacred Smoke', arabicLabel: 'الدخان المقدس', emoji: '🌫️' },
-      { value: 'rose', label: 'Desert Roses', arabicLabel: 'ورود الصحراء', emoji: '🌹' },
-      { value: 'amber', label: 'Golden Resin', arabicLabel: 'الراتينج الذهبي', emoji: '⚱️' },
+      { value: 'oud', label: 'Ancient Wood', arabicLabel: 'الخشب القديم', emoji: '❖' },
+      { value: 'musk', label: 'Sacred Smoke', arabicLabel: 'الدخان المقدس', emoji: '♨' },
+      { value: 'rose', label: 'Desert Roses', arabicLabel: 'ورود الصحراء', emoji: '✿' },
+      { value: 'amber', label: 'Golden Resin', arabicLabel: 'الراتينج الذهبي', emoji: '⌬' },
     ],
   },
 ];
 
-export const formatPrice = (price) => {
-  const val = Number(price) || 0;
-  return new Intl.NumberFormat('en-KW', { style: 'currency', currency: 'KWD', maximumFractionDigits: 3 }).format(val);
-};
+export { formatPrice, FILS_PER_KWD, INR_PER_KWD, DEFAULT_SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, computeShipping } from '../utils/currency';
 
 export const LUXE_BRANDS = [{ id: 'alfaras', name: 'ALFARAS', tier: 'luxe' }];
 export const MID_BRANDS = [];

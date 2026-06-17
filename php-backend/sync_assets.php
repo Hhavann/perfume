@@ -10,9 +10,9 @@ try {
     $db = db();
     
     // Explicit mappings for folder names that differ on disk vs initial seeds
-    // ID 7 (Anbar Al Dhahab) -> desert-amber
-    // ID 8 (Misk Al Abyad) -> mystic-musk
     $folderOverrides = [
+        2 => 'black-oud',
+        3 => 'royal-oud',
         7 => 'desert-amber',
         8 => 'mystic-musk'
     ];
@@ -28,6 +28,15 @@ try {
     $products = $stmt->fetchAll();
 
     $baseDir = __DIR__ . '/../assets/collections';
+
+    // Database collection ID to disk folder name mapping
+    $colDiskNames = [
+        'oud' => 'royal-oud-collection',
+        'amber' => 'desert-legacy-collection',
+        'musk' => 'mystic-musk-collection',
+        'rose' => 'rose-collection',
+        'bakhoor' => 'bakhoor-collection'
+    ];
 
     foreach ($products as $product) {
         $id = (int)$product['id'];
@@ -52,10 +61,12 @@ try {
             $folderName = $folderSlug;
         }
 
-        $prodDir = $baseDir . '/' . $collectionId . '/' . $folderName;
+        // Map collection ID to actual disk folder name
+        $colDisk = $colDiskNames[$collectionId] ?? $collectionId;
+        $prodDir = $baseDir . '/' . $colDisk . '/' . $folderName;
 
         if (!is_dir($prodDir)) {
-            echo "[!] Product ID {$id} ({$name}): Directory not found: 'assets/collections/{$collectionId}/{$folderName}' (Falling back to default placeholder)\n";
+            echo "[!] Product ID {$id} ({$name}): Directory not found: 'assets/collections/{$colDisk}/{$folderName}' (Falling back to default placeholder)\n";
             
             // Fall back to default placeholder image
             $fallbackImage = '/api/image.php?path=placeholder.png';
@@ -115,13 +126,13 @@ try {
         // Cache URLs in DB
         $dbCoverUrl = '/api/image.php?path=placeholder.png';
         if ($coverFile) {
-            $dbCoverUrl = '/api/image.php?path=' . $collectionId . '/' . $folderName . '/' . $coverFile;
+            $dbCoverUrl = '/api/image.php?path=' . $colDisk . '/' . $folderName . '/' . $coverFile;
         }
 
         $dbGalleryUrls = [];
         sort($galleryFiles);
         foreach ($galleryFiles as $gFile) {
-            $dbGalleryUrls[] = '/api/image.php?path=' . $collectionId . '/' . $folderName . '/' . $gFile;
+            $dbGalleryUrls[] = '/api/image.php?path=' . $colDisk . '/' . $folderName . '/' . $gFile;
         }
 
         $updateStmt = $db->prepare('UPDATE products SET image = ?, gallery = ? WHERE id = ?');

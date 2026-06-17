@@ -23,10 +23,16 @@ export default function ProfilePage() {
   const [user, setUser] = useState(null);
   const [pageReady, setPageReady] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', phone: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', currentPassword: '', newPassword: '', confirmPassword: '' });
   const [orders, setOrders] = useState([]);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   const [error, setError] = useState('');
+  // Review state
+  const [reviewModal, setReviewModal] = useState(null); // { productId, productName, orderId }
+  const [reviewForm, setReviewForm] = useState({ rating: 5, text: '' });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewMsg, setReviewMsg] = useState({ type: '', text: '' });
+  const [reviewedItems, setReviewedItems] = useState(new Set()); // set of productIds already reviewed this session
 
   useEffect(() => {
     const stored = localStorage.getItem('alfaras-user');
@@ -42,7 +48,7 @@ export default function ProfilePage() {
         throw new Error('Invalid user data');
       }
       setUser(u);
-      setForm({ name: u.name || '', email: u.email || '', phone: u.phone || '' });
+      setForm({ name: u.name || '', email: u.email || '', phone: u.phone || '', currentPassword: '', newPassword: '', confirmPassword: '' });
       setPageReady(true);
       if (u.id) {
         api.getOrders(u.id)
@@ -71,10 +77,25 @@ export default function ProfilePage() {
   const handleSave = async () => {
     try {
       setError('');
-      const result = user.id ? await api.updateProfile({ id: user.id, ...form }) : { user: { ...user, ...form } };
+      if (editing && form.newPassword) {
+        if (form.newPassword !== form.confirmPassword) {
+          setError('New passwords do not match');
+          return;
+        }
+      }
+      const payload = {
+        id: user.id,
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        currentPassword: form.currentPassword || '',
+        newPassword: form.newPassword || ''
+      };
+      const result = await api.updateProfile(payload);
       setUser(result.user);
       localStorage.setItem('alfaras-user', JSON.stringify(result.user));
       setEditing(false);
+      setForm(f => ({ ...f, currentPassword: '', newPassword: '', confirmPassword: '' }));
     } catch (err) {
       setError(err.message);
     }
@@ -88,6 +109,43 @@ export default function ProfilePage() {
 
   const toggleExpandOrder = (id) => {
     setExpandedOrderId(expandedOrderId === id ? null : id);
+  };
+
+  const openReviewModal = (productId, productName) => {
+    setReviewModal({ productId, productName });
+    setReviewForm({ rating: 5, text: '' });
+    setReviewMsg({ type: '', text: '' });
+  };
+
+  const handleSubmitReview = async () => {
+    if (!user || !reviewModal) return;
+    if (!reviewForm.text.trim()) {
+      setReviewMsg({ type: 'error', text: 'Please write something about the product.' });
+      return;
+    }
+    setSubmittingReview(true);
+    setReviewMsg({ type: '', text: '' });
+    try {
+      const res = await api.createReview({
+        productId: reviewModal.productId,
+        userId: user.id,
+        customerName: user.name,
+        rating: reviewForm.rating,
+        text: reviewForm.text.trim(),
+      });
+      if (res.success) {
+        setReviewMsg({ type: 'success', text: 'Review submitted! Thank you.' });
+        setReviewedItems(prev => new Set([...prev, reviewModal.productId]));
+        setTimeout(() => {
+          setReviewModal(null);
+          setReviewMsg({ type: '', text: '' });
+        }, 2000);
+      }
+    } catch (err) {
+      setReviewMsg({ type: 'error', text: err.message || 'Failed to submit review.' });
+    } finally {
+      setSubmittingReview(false);
+    }
   };
 
   return (
@@ -207,15 +265,39 @@ export default function ProfilePage() {
                       <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: 11, letterSpacing: '0.1em', color: 'var(--gold)', marginBottom: 12 }}>Items Purchased</p>
                       <div className="flex flex-col gap-3 mb-5">
                         {Array.isArray(order.items_list) && order.items_list.map((item, idx) => (
-                          <div key={idx} className="flex justify-between items-center text-sm">
-                            <span style={{ color: 'var(--text-primary)' }}>{item?.product_name} ({item?.size_ml}ml) x {item?.quantity}</span>
-                            <span style={{ color: 'var(--text-secondary)' }}>{formatPrice((item?.price || 0) * (item?.quantity || 0))}</span>
+                          <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }} className="text-sm">
+                            <span style={{ color: 'var(--text-primary)', flex: 1 }}>{item?.product_name} ({item?.size_ml}ml) × {item?.quantity}</span>
+                            <span style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{formatPrice((item?.price || 0) * (item?.quantity || 0))}</span>
+                            {order.status === 'Delivered' && item?.product_id && !reviewedItems.has(item.product_id) && (
+                              <button
+                                onClick={() => openReviewModal(item.product_id, item.product_name)}
+                                style={{
+                                  background: 'rgba(196,155,58,0.08)',
+                                  border: '1px solid rgba(196,155,58,0.3)',
+                                  color: 'var(--gold)',
+                                  fontFamily: 'var(--font-cinzel)',
+                                  fontSize: '8px',
+                                  letterSpacing: '0.18em',
+                                  padding: '5px 12px',
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                  transition: 'all 0.2s',
+                                  textTransform: 'uppercase',
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.18)'; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.08)'; }}
+                              >
+                                ✦ Write Review
+                              </button>
+                            )}
+                            {order.status === 'Delivered' && item?.product_id && reviewedItems.has(item.product_id) && (
+                              <span style={{ fontSize: 10, color: '#2ECC71', fontFamily: 'var(--font-cinzel)', letterSpacing: '0.1em' }}>✓ Reviewed</span>
+                            )}
                           </div>
                         ))}
-                        {/* Fallback to detailed query items if array mapping */}
                         {!order.items_list && Array.isArray(order.items) && order.items.map((item, idx) => (
                           <div key={idx} className="flex justify-between items-center text-sm">
-                            <span style={{ color: 'var(--text-primary)' }}>{item?.product_name} ({item?.size_ml}ml) x {item?.quantity}</span>
+                            <span style={{ color: 'var(--text-primary)' }}>{item?.product_name} ({item?.size_ml}ml) × {item?.quantity}</span>
                             <span style={{ color: 'var(--text-secondary)' }}>{formatPrice((item?.price || 0) * (item?.quantity || 0))}</span>
                           </div>
                         ))}
@@ -298,13 +380,89 @@ export default function ProfilePage() {
                   </div>
                 ))}
 
+                {editing && (
+                  <>
+                    <div style={{ borderTop: '1px solid var(--border)', marginTop: 12, paddingTop: 16 }}>
+                      <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: 11, letterSpacing: '0.15em', color: 'var(--gold)', marginBottom: 12, textTransform: 'uppercase' }}>Change Password</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold tracking-widest uppercase mb-2 block" style={{ color: 'var(--text-muted)' }}>Current Password</label>
+                      <input
+                        id="profile-current-pw"
+                        type="password"
+                        value={form.currentPassword || ''}
+                        onChange={e => setForm(f => ({ ...f, currentPassword: e.target.value }))}
+                        placeholder="••••••••"
+                        className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
+                        style={{
+                          background: 'var(--bg-secondary)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text-primary)',
+                          fontFamily: 'DM Sans, sans-serif'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold tracking-widest uppercase mb-2 block" style={{ color: 'var(--text-muted)' }}>New Password</label>
+                      <input
+                        id="profile-new-pw"
+                        type="password"
+                        value={form.newPassword || ''}
+                        onChange={e => setForm(f => ({ ...f, newPassword: e.target.value }))}
+                        placeholder="••••••••"
+                        className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
+                        style={{
+                          background: 'var(--bg-secondary)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text-primary)',
+                          fontFamily: 'DM Sans, sans-serif'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold tracking-widest uppercase mb-2 block" style={{ color: 'var(--text-muted)' }}>Confirm New Password</label>
+                      <input
+                        id="profile-confirm-pw"
+                        type="password"
+                        value={form.confirmPassword || ''}
+                        onChange={e => setForm(f => ({ ...f, confirmPassword: e.target.value }))}
+                        placeholder="••••••••"
+                        className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
+                        style={{
+                          background: 'var(--bg-secondary)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text-primary)',
+                          fontFamily: 'DM Sans, sans-serif'
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+
                 {error && <p className="text-sm" style={{ color: '#EF4444' }}>{error}</p>}
 
                 <div className="flex gap-3 mt-2">
                   {editing ? (
                     <>
                       <button id="save-profile-btn" onClick={handleSave} className="btn-seal btn-seal-dark flex-1" style={{ padding: '12px' }}>Save Changes</button>
-                      <button onClick={() => setEditing(false)} className="btn-seal btn-seal-ghost flex-1" style={{ padding: '12px' }}>Cancel</button>
+                      <button 
+                        onClick={() => {
+                          setEditing(false);
+                          setError('');
+                          setForm({
+                            name: user.name || '',
+                            email: user.email || '',
+                            phone: user.phone || '',
+                            currentPassword: '',
+                            newPassword: '',
+                            confirmPassword: ''
+                          });
+                        }} 
+                        className="btn-seal btn-seal-ghost flex-1" 
+                        style={{ padding: '12px' }}
+                      >
+                        Cancel
+                      </button>
                     </>
                   ) : (
                     <button id="edit-profile-btn" onClick={() => setEditing(true)} className="btn-seal btn-seal-ghost flex-1" style={{ padding: '12px' }}>Edit Profile</button>
@@ -315,6 +473,96 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      {/* ── Review Modal ── */}
+      {reviewModal && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999,
+            background: 'rgba(8,6,4,0.85)', backdropFilter: 'blur(8px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '24px',
+          }}
+          onClick={e => { if (e.target === e.currentTarget) setReviewModal(null); }}
+        >
+          <div style={{
+            background: 'var(--bg-card)', border: '1px solid var(--border-bright)',
+            padding: '36px', width: '100%', maxWidth: 500, position: 'relative',
+            boxShadow: '0 40px 100px rgba(0,0,0,0.6)',
+          }}>
+            {/* Close */}
+            <button
+              onClick={() => setReviewModal(null)}
+              style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 20 }}
+            >✕</button>
+
+            {/* Title */}
+            <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: '8px', letterSpacing: '0.5em', color: 'var(--gold)', textTransform: 'uppercase', marginBottom: 8 }}>Artifact Review</p>
+            <h2 style={{ fontFamily: 'var(--font-cinzel)', fontSize: 18, color: 'var(--parchment)', letterSpacing: '0.1em', marginBottom: 24 }}>{reviewModal.productName}</h2>
+
+            {/* Star Rating */}
+            <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: '9px', letterSpacing: '0.25em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Your Rating</p>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+              {[1, 2, 3, 4, 5].map(star => (
+                <button
+                  key={star}
+                  onClick={() => setReviewForm(f => ({ ...f, rating: star }))}
+                  style={{
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    fontSize: 28, lineHeight: 1,
+                    color: star <= reviewForm.rating ? 'var(--gold)' : 'rgba(196,155,58,0.2)',
+                    transition: 'color 0.15s, transform 0.15s',
+                    transform: star <= reviewForm.rating ? 'scale(1.1)' : 'scale(1)',
+                  }}
+                >★</button>
+              ))}
+              <span style={{ marginLeft: 8, fontFamily: 'var(--font-cinzel)', fontSize: 11, color: 'var(--gold)', alignSelf: 'center' }}>
+                {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][reviewForm.rating]}
+              </span>
+            </div>
+
+            {/* Review Text */}
+            <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: '9px', letterSpacing: '0.25em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Your Experience</p>
+            <textarea
+              value={reviewForm.text}
+              onChange={e => setReviewForm(f => ({ ...f, text: e.target.value }))}
+              placeholder="Share your thoughts on this fragrance — its character, longevity, sillage..."
+              rows={5}
+              style={{
+                width: '100%', background: 'var(--obsidian-2)',
+                border: '1px solid var(--border)', color: 'var(--text-primary)',
+                padding: '14px 16px', resize: 'vertical', outline: 'none',
+                fontFamily: 'var(--font-display)', fontSize: 15, fontStyle: 'italic',
+                lineHeight: 1.7, marginBottom: 8, boxSizing: 'border-box',
+              }}
+            />
+            <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 20, fontFamily: 'Cairo, sans-serif' }}>
+              {reviewForm.text.length}/500 characters · Only customers with a delivered order can review
+            </p>
+
+            {/* Status msg */}
+            {reviewMsg.text && (
+              <p style={{
+                fontSize: 13, padding: '10px 16px', marginBottom: 16, borderRadius: 4,
+                color: reviewMsg.type === 'error' ? '#EF4444' : '#22C55E',
+                background: reviewMsg.type === 'error' ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)',
+                border: `1px solid ${reviewMsg.type === 'error' ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)'}`,
+                fontFamily: 'Cairo, sans-serif',
+              }}>{reviewMsg.text}</p>
+            )}
+
+            {/* Submit */}
+            <button
+              onClick={handleSubmitReview}
+              disabled={submittingReview || !reviewForm.text.trim()}
+              className="btn-seal btn-seal-dark"
+              style={{ width: '100%', padding: '14px', opacity: (submittingReview || !reviewForm.text.trim()) ? 0.6 : 1 }}
+            >
+              {submittingReview ? 'Submitting...' : 'Submit Review'}
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

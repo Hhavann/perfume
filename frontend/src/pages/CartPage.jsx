@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { formatPrice } from '../data/mockData';
+import { formatPrice, FREE_SHIPPING_THRESHOLD, computeShipping } from '../data/mockData';
 import { api } from '../services/api';
 
 export default function CartPage() {
@@ -29,8 +29,8 @@ export default function CartPage() {
     }
   }, []);
 
-  const SHIPPING_THRESHOLD = 999;
-  const SHIPPING = cartTotal >= SHIPPING_THRESHOLD ? 0 : 99;
+  const SHIPPING_THRESHOLD = FREE_SHIPPING_THRESHOLD;
+  const SHIPPING = computeShipping(cartTotal);
 
   // Compute discount amount dynamically
   const discount = couponApplied
@@ -304,7 +304,7 @@ export default function CartPage() {
               </button>
 
               <div className="flex items-center justify-center gap-3 mt-5">
-                {['🔒 Secure', '✓ Authentic', '🚚 Fast delivery'].map(tag => (
+                {['✦ Secure', '✦ Authentic', '✦ Fast delivery'].map(tag => (
                   <span key={tag} className="text-xs" style={{ color: 'var(--text-muted)' }}>{tag}</span>
                 ))}
               </div>

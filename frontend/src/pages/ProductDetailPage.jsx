@@ -4,12 +4,7 @@ import { formatPrice } from '../data/mockData';
 import { useProducts } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
-
-const MOCK_REVIEWS = [
-  { id: 1, user: 'Sultan Al-Mansur', rating: 5, date: 'Ramadan 1447', text: 'This attar is of peerless quality. The Cambodian oud is rich, smokey, and carries deep authority. Sillage lasts for days.', verified: true },
-  { id: 2, user: 'Elena Rostova', rating: 5, date: 'Safarr 1447', text: 'Stunning craftsmanship. The transition from spicy saffron to the heavy resinous heart is masterly. Highly recommend to curators of fine scents.', verified: true },
-  { id: 3, user: 'Malik Ibn Wahab', rating: 4, date: 'Jumada 1447', text: 'An excellent distillation. Reminds me of the old incense routes. Heavy and majestic.', verified: false },
-];
+import { api } from '../services/api';
 
 function StarRating({ rating, size = 14 }) {
   return (
@@ -27,7 +22,7 @@ function ReviewBar({ rating, count, total }) {
   const pct = total > 0 ? (count / total) * 100 : 0;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-      <span style={{ fontSize: 12, width: 16, textRight: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-cinzel)' }}>{rating}</span>
+      <span style={{ fontSize: 12, width: 16, textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-cinzel)' }}>{rating}</span>
       <div style={{ flex: 1, height: 4, background: 'rgba(196,155,58,0.1)', borderRadius: 2 }}>
         <div style={{ height: '100%', width: `${pct}%`, background: 'var(--gold)', borderRadius: 2 }} />
       </div>
@@ -40,7 +35,10 @@ export default function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, wishlist } = useCart();
-  const { products } = useProducts();
+  const { products, reloadProducts } = useProducts();
+
+  const user = JSON.parse(localStorage.getItem('alfaras-user') || 'null');
+  const isAdminUser = user && user.isAdmin;
 
   const product = products.find(p => p.id === +productId);
   const [selectedSize, setSelectedSize] = useState(null);
@@ -49,17 +47,94 @@ export default function ProductDetailPage() {
   const [addedToCart, setAddedToCart] = useState(false);
   const [imgErr, setImgErr] = useState(false);
 
+  const [dbReviews, setDbReviews] = useState([]);
+  const [isEligible, setIsEligible] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewText, setReviewText] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewMsg, setReviewMsg] = useState('');
+
+  const totalReviews = dbReviews.length;
+  const avgRating = totalReviews > 0
+    ? (dbReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+    : 5.0;
+
+  const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  dbReviews.forEach(r => {
+    const rInt = Math.round(r.rating);
+    if (ratingCounts[rInt] !== undefined) {
+      ratingCounts[rInt]++;
+    }
+  });
+
+  const loadReviews = async () => {
+    try {
+      const data = await api.getProductReviews(productId);
+      if (data && data.success && Array.isArray(data.reviews)) {
+        setDbReviews(data.reviews);
+      }
+    } catch (err) {
+      console.error('Failed to load product reviews:', err);
+    }
+  };
+
+  const checkEligibility = async () => {
+    if (!user || user.isAdmin) {
+      setIsEligible(false);
+      return;
+    }
+    try {
+      const data = await api.checkReviewEligibility(productId, user.id);
+      if (data && data.success) {
+        setIsEligible(data.eligible);
+      }
+    } catch (err) {
+      console.error('Failed to check review eligibility:', err);
+    }
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (reviewRating < 1 || reviewRating > 5 || !reviewText.trim()) {
+      setReviewMsg('Please provide a rating and review text.');
+      return;
+    }
+    setSubmittingReview(true);
+    setReviewMsg('');
+    try {
+      const res = await api.createReview({
+        productId: product.id,
+        userId: user.id,
+        customerName: user.name,
+        rating: reviewRating,
+        text: reviewText.trim()
+      });
+      if (res.success) {
+        setReviewMsg('Review submitted successfully!');
+        setReviewText('');
+        setReviewRating(5);
+        loadReviews();
+        checkEligibility();
+        if (reloadProducts) reloadProducts();
+      } else {
+        setReviewMsg('Error: ' + res.message);
+      }
+    } catch (err) {
+      setReviewMsg('Error: ' + err.message);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   useEffect(() => {
     if (product) {
       setSelectedSize(product.sizes?.[1] || product.sizes?.[0] || null);
+      loadReviews();
+      checkEligibility();
     }
     setImgErr(false);
     window.scrollTo(0, 0);
   }, [productId, product]);
-
-  // Block hidden/inactive products from direct URL access (except for admin users if needed, but standard is blocking)
-  const user = JSON.parse(localStorage.getItem('alfaras-user') || 'null');
-  const isAdminUser = user && user.isAdmin;
 
   if (!product || (!product.is_active && !isAdminUser)) {
     return (
@@ -73,7 +148,11 @@ export default function ProductDetailPage() {
     );
   }
 
-  const isOutOfStock = product.stock <= 0;
+  const isOutOfStock = product.stock <= 0 || (product.sizes && Array.isArray(product.sizes) && product.sizes.every(s => s.stock <= 0 || !!s.outOfStock));
+
+  const isSelectedSizeOutOfStock = selectedSize 
+    ? (selectedSize.stock <= 0 || !!selectedSize.outOfStock) 
+    : isOutOfStock;
 
   const related = products.filter(p => p.is_active && p.id !== product.id && (p.chamber === product.chamber || p.fragranceType === product.fragranceType)).slice(0, 4);
   const isWishlisted = wishlist.includes(product.id);
@@ -87,7 +166,7 @@ export default function ProductDetailPage() {
     : [displayImage, displayImage, displayImage];
 
   const handleAddToCart = () => {
-    if (!product || !selectedSize || isOutOfStock || isAdminUser) return;
+    if (!product || !selectedSize || isSelectedSizeOutOfStock || isAdminUser) return;
     addToCart(product, selectedSize);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
@@ -283,6 +362,7 @@ export default function ProductDetailPage() {
                   {product.sizes.map(size => {
                     const sizeMrp = size.mrp || size.price;
                     const sizeDisc = sizeMrp > size.price ? Math.round(((sizeMrp - size.price)/sizeMrp)*100) : 0;
+                    const sizeOutOfStock = (size.stock <= 0 || !!size.outOfStock);
                     return (
                       <button
                         key={size.ml}
@@ -291,15 +371,17 @@ export default function ProductDetailPage() {
                           padding: '10px 18px',
                           background: selectedSize?.ml === size.ml ? 'rgba(196,155,58,0.1)' : 'transparent',
                           border: `1px solid ${selectedSize?.ml === size.ml ? 'var(--gold)' : 'var(--border)'}`,
-                          color: selectedSize?.ml === size.ml ? 'var(--gold)' : 'var(--text-secondary)',
+                          color: sizeOutOfStock ? 'var(--text-muted)' : selectedSize?.ml === size.ml ? 'var(--gold)' : 'var(--text-secondary)',
                           fontFamily: 'var(--font-cinzel)',
                           fontSize: 12,
-                          cursor: 'pointer',
+                          cursor: sizeOutOfStock ? 'not-allowed' : 'pointer',
                           transition: 'all 0.2s ease',
-                          textAlign: 'center'
+                          textAlign: 'center',
+                          opacity: sizeOutOfStock ? 0.4 : 1,
+                          textDecoration: sizeOutOfStock ? 'line-through' : 'none'
                         }}
                       >
-                        {size.ml}ml
+                        {size.ml}ml {sizeOutOfStock && '(Out)'}
                         <span style={{ display: 'block', fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
                           {sizeDisc > 0 && (
                             <span style={{ textDecoration: 'line-through', marginRight: 4 }}>{formatPrice(sizeMrp)}</span>
@@ -318,25 +400,25 @@ export default function ProductDetailPage() {
               <div style={{ display: 'flex', gap: 16, marginBottom: 40 }}>
                 <button
                   onClick={handleAddToCart}
-                  disabled={isOutOfStock}
+                  disabled={isSelectedSizeOutOfStock}
                   style={{
                     flex: 1,
-                    background: isOutOfStock ? 'transparent' : addedToCart ? '#3CB371' : 'var(--gold)',
-                    border: `1px solid ${isOutOfStock ? 'var(--border)' : addedToCart ? '#3CB371' : 'var(--gold)'}`,
-                    color: isOutOfStock ? 'var(--text-muted)' : 'var(--obsidian)',
+                    background: isSelectedSizeOutOfStock ? 'transparent' : addedToCart ? '#3CB371' : 'var(--gold)',
+                    border: `1px solid ${isSelectedSizeOutOfStock ? 'var(--border)' : addedToCart ? '#3CB371' : 'var(--gold)'}`,
+                    color: isSelectedSizeOutOfStock ? 'var(--text-muted)' : 'var(--obsidian)',
                     fontFamily: 'var(--font-cinzel)',
                     fontSize: 12,
                     fontWeight: 600,
                     letterSpacing: '0.25em',
                     textTransform: 'uppercase',
                     padding: 16,
-                    cursor: isOutOfStock ? 'not-allowed' : 'pointer',
+                    cursor: isSelectedSizeOutOfStock ? 'not-allowed' : 'pointer',
                     transition: 'all 0.3s ease',
-                    opacity: isOutOfStock ? 0.5 : 1
+                    opacity: isSelectedSizeOutOfStock ? 0.5 : 1
                   }}
                   className="btn-acquire"
                 >
-                  {isOutOfStock ? 'Out of Stock' : addedToCart ? '✓ Flacon Secured' : 'Acquire This Artifact'}
+                  {isSelectedSizeOutOfStock ? 'Out of Stock' : addedToCart ? '✓ Flacon Secured' : 'Acquire This Artifact'}
                 </button>
                 <button
                   onClick={() => toggleWishlist(product.id)}
@@ -424,7 +506,7 @@ export default function ProductDetailPage() {
             {[
               { id: 'chronicle', label: 'The Chronicle' },
               { id: 'perfumer', label: "Perfumer's Log · سجل العطار" },
-              { id: 'reviews', label: `Reviews (${product.reviews})` }
+              { id: 'reviews', label: `Reviews (${totalReviews})` }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -504,44 +586,145 @@ export default function ProductDetailPage() {
           {activeTab === 'reviews' && (
             <div style={{ maxWidth: 800 }}>
               <div style={{ display: 'flex', flexDirection: 'column', md: 'row', gap: 40, marginBottom: 48 }} className="reviews-summary-flex">
-                <div style={{ textAlign: 'center', minWidth: 140 }}>
-                  <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: 64, color: 'var(--gold)', lineHeight: 1, margin: 0 }}>{product.rating}</p>
-                  <div style={{ display: 'flex', justifyContent: 'center', margin: '12px 0 6px' }}>
-                    <StarRating rating={product.rating} size={16} />
-                  </div>
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Based on {product.reviews} scrolls</span>
+                <div style={{ textAlign: 'center', minWidth: 150 }}>
+                  <p style={{ fontFamily: 'var(--font-cinzel)', fontSize: 48, fontWeight: 700, color: 'var(--gold)', marginBottom: 8 }}>
+                    {avgRating}
+                  </p>
+                  <StarRating rating={parseFloat(avgRating)} size={16} />
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Based on {totalReviews} scrolls</span>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <ReviewBar rating={5} count={Math.floor(product.reviews * 0.82)} total={product.reviews} />
-                  <ReviewBar rating={4} count={Math.floor(product.reviews * 0.12)} total={product.reviews} />
-                  <ReviewBar rating={3} count={Math.floor(product.reviews * 0.06)} total={product.reviews} />
-                  <ReviewBar rating={2} count={0} total={product.reviews} />
-                  <ReviewBar rating={1} count={0} total={product.reviews} />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <ReviewBar rating={5} count={ratingCounts[5]} total={totalReviews} />
+                  <ReviewBar rating={4} count={ratingCounts[4]} total={totalReviews} />
+                  <ReviewBar rating={3} count={ratingCounts[3]} total={totalReviews} />
+                  <ReviewBar rating={2} count={ratingCounts[2]} total={totalReviews} />
+                  <ReviewBar rating={1} count={ratingCounts[1]} total={totalReviews} />
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                {MOCK_REVIEWS.map(review => (
-                  <div key={review.id} style={{ background: 'var(--obsidian-2)', border: '1px solid var(--border)', padding: 24 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                      <div>
-                        <span style={{ fontFamily: 'var(--font-cinzel)', fontSize: 13, color: 'var(--parchment)' }}>{review.user}</span>
-                        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 12 }}>{review.date}</span>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <StarRating rating={review.rating} size={12} />
-                        {review.verified && (
-                          <span style={{ fontSize: 10, border: '1px solid rgba(60,179,113,0.3)', color: '#3CB371', padding: '2px 8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                            Verified Patron
-                          </span>
-                        )}
-                      </div>
+              {isEligible && (
+                <form onSubmit={handleSubmitReview} style={{ background: 'var(--obsidian-3)', border: '1px solid var(--border)', padding: 24, marginBottom: 32, borderRadius: 4 }}>
+                  <h4 style={{ fontFamily: 'var(--font-cinzel)', color: 'var(--gold)', fontSize: 13, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 16 }}>Write a Scroll of Honor</h4>
+                  
+                  <div style={{ marginBottom: 16 }}>
+                    <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Rating</label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      {[1, 2, 3, 4, 5].map(star => (
+                        <button
+                          type="button"
+                          key={star}
+                          onClick={() => setReviewRating(star)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                        >
+                          <svg width="20" height="20" viewBox="0 0 14 14" fill={star <= reviewRating ? '#C49B3A' : 'rgba(196, 155, 58, 0.15)'}>
+                            <path d="M7 1l1.545 3.13 3.455.503-2.5 2.436.59 3.44L7 8.785 3.91 10.509l.59-3.44L2 4.633l3.455-.503z"/>
+                          </svg>
+                        </button>
+                      ))}
                     </div>
-                    <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontStyle: 'italic', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                      "{review.text}"
-                    </p>
                   </div>
-                ))}
+
+                  <div style={{ marginBottom: 16 }}>
+                    <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Your Review</label>
+                    <textarea
+                      required
+                      rows={4}
+                      value={reviewText}
+                      onChange={e => setReviewText(e.target.value)}
+                      placeholder="Share your olfactory journey..."
+                      style={{
+                        width: '100%',
+                        background: 'var(--obsidian-2)',
+                        border: '1px solid var(--border)',
+                        color: 'var(--text-primary)',
+                        padding: 12,
+                        fontSize: 13,
+                        outline: 'none',
+                        fontFamily: 'var(--font-display)',
+                        resize: 'vertical',
+                        boxSizing: 'border-box',
+                        borderRadius: 4
+                      }}
+                    />
+                  </div>
+
+                  {reviewMsg && (
+                    <p style={{
+                      fontSize: 12,
+                      color: reviewMsg.toLowerCase().includes('error') ? '#E74C3C' : '#2ECC71',
+                      marginBottom: 16
+                    }}>
+                      {reviewMsg}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="btn-seal btn-seal-dark"
+                    style={{ padding: '8px 24px', fontSize: 10 }}
+                  >
+                    {submittingReview ? 'Submitting...' : 'Submit Scroll'}
+                  </button>
+                </form>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {dbReviews.length === 0 ? (
+                  <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontStyle: 'italic', color: 'var(--text-muted)', textAlign: 'center', padding: '24px 0' }}>
+                    No scrolls of honor have been written for this artifact yet.
+                  </p>
+                ) : (
+                  dbReviews.map(r => {
+                    let formattedDate = '';
+                    if (r.created_at) {
+                      try {
+                        const normalized = r.created_at.replace(' ', 'T');
+                        const d = new Date(normalized);
+                        if (!isNaN(d.getTime())) {
+                          formattedDate = d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                        } else {
+                          const dRaw = new Date(r.created_at);
+                          if (!isNaN(dRaw.getTime())) {
+                            formattedDate = dRaw.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                          } else {
+                            formattedDate = r.created_at.split(' ')[0] || '';
+                          }
+                        }
+                      } catch (e) {
+                        formattedDate = r.created_at.split(' ')[0] || '';
+                      }
+                    }
+                    return {
+                      id: 'db-' + r.id,
+                      user: r.customer_name,
+                      rating: r.rating,
+                      date: formattedDate,
+                      text: r.text,
+                      verified: true
+                    };
+                  }).map(review => (
+                    <div key={review.id} style={{ background: 'var(--obsidian-2)', border: '1px solid var(--border)', padding: 24, borderRadius: 4 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                        <div>
+                          <span style={{ fontFamily: 'var(--font-cinzel)', fontSize: 13, color: 'var(--parchment)' }}>{review.user}</span>
+                          <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 12 }}>{review.date}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <StarRating rating={review.rating} size={12} />
+                          {review.verified && (
+                            <span style={{ fontSize: 10, border: '1px solid rgba(60,179,113,0.3)', color: '#3CB371', padding: '2px 8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                              Verified Patron
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontStyle: 'italic', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                        "{review.text}"
+                      </p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

@@ -1,11 +1,11 @@
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
-import { formatPrice } from '../data/mockData';
+import { formatPrice, FREE_SHIPPING_THRESHOLD, computeShipping } from '../data/mockData';
 
 export default function CartDrawer({ open, onClose }) {
   const { cartItems, removeFromCart, updateQuantity, cartTotal } = useCart();
-  const SHIPPING_THRESHOLD = 999;
-  const shipping = cartTotal >= SHIPPING_THRESHOLD ? 0 : 99;
+  const SHIPPING_THRESHOLD = FREE_SHIPPING_THRESHOLD;
+  const shipping = computeShipping(cartTotal);
 
   return (
     <>

@@ -1,0 +1,188 @@
+[2026-06-10 07:32:42] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 218 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 287
+[2026-06-10 07:32:57] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 218 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 287
+[2026-06-10 07:35:15] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 218 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 287
+[2026-06-10 07:35:49] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 218 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 287
+[2026-06-12 09:07:04] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:17] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:29] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:44] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:44] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:44] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:07:50] Error (1024): Order creation failed: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 44 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:07:54] Error (1024): Order creation failed: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 44 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:07:56] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:08:07] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:08:07] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:08:07] Exception: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(326): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-12 09:08:30] Error (1024): Order creation failed: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 75 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:08:30] Error (1024): Order creation failed: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'essencia.orders' doesn't exist in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 75 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:09:34] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:10:19] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:12:40] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:16:40] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:19:44] Error (1024): Order creation failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'order_id' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:23:19] Error (1024): Order creation failed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`essencia`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL) in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:24:04] Error (1024): Order creation failed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`essencia`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL) in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-12 09:24:29] Error (1024): Order creation failed: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`essencia`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL) in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 242 in C:\Users\sribh\Desktop\perfume\php-backend\orders.php on line 313
+[2026-06-13 12:14:28] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:14:28] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:14:28] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:20] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:31] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:31] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:15:31] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:31] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:41] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:15:50] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sales_channel' in 'where clause'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(359): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+[2026-06-13 12:15:50] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sale_date' in 'field list'
+#0 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(343): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-13 12:17:12] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 182
+[2026-06-13 12:17:12] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 186
+[2026-06-13 12:17:12] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 187
+[2026-06-13 12:17:12] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 188
+[2026-06-13 12:17:12] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 189
+[2026-06-13 12:18:53] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 182
+[2026-06-13 12:18:53] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 186
+[2026-06-13 12:18:53] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 187
+[2026-06-13 12:18:53] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 188
+[2026-06-13 12:18:53] Error (2): Cannot modify header information - headers already sent by (output started at C:\Users\sribh\Desktop\perfume\php-backend\config.php:94) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 189
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\products.php(89): db()
+#2 {main}
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\products.php(89): db()
+#2 {main}
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(441): db()
+#2 {main}
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(363): db()
+#2 {main}
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(441): db()
+#2 {main}
+[2026-06-15 09:46:56] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(363): db()
+#2 {main}
+[2026-06-15 09:47:17] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(441): db()
+#2 {main}
+[2026-06-15 09:47:17] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(363): db()
+#2 {main}
+[2026-06-15 10:11:58] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\products.php(89): db()
+#2 {main}
+[2026-06-15 10:11:58] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\products.php(89): db()
+#2 {main}
+[2026-06-15 10:12:00] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(441): db()
+#2 {main}
+[2026-06-15 10:12:00] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(363): db()
+#2 {main}
+[2026-06-15 10:12:00] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(441): db()
+#2 {main}
+[2026-06-15 10:12:00] Exception: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES)
+#0 C:\Users\sribh\Desktop\perfume\php-backend\config.php(159): PDO->__construct('mysql:host=loca...', 'triplova_alfara...', Object(SensitiveParameterValue), Array)
+#1 C:\Users\sribh\Desktop\perfume\php-backend\admin.php(363): db()
+#2 {main}
+[2026-06-15 10:22:37] Error (1024): Collections API error: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 159 in C:\Users\sribh\Desktop\perfume\php-backend\collections.php on line 63
+[2026-06-15 10:22:37] Error (1024): Collections API error: SQLSTATE[HY000] [1045] Access denied for user 'triplova_alfaras_user'@'localhost' (using password: YES) in C:\Users\sribh\Desktop\perfume\php-backend\config.php on line 159 in C:\Users\sribh\Desktop\perfume\php-backend\collections.php on line 63
+[2026-06-15 11:31:05] Exception: syntax error, unexpected token "(", expecting variable or "{" or "$"
+#0 {main}
+[2026-06-15 11:34:31] Exception: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''20' OFFSET '0'' at line 6
+#0 C:\Users\sribh\Desktop\perfume\php-backend\email_queue.php(50): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-15 11:55:02] Exception: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''20' OFFSET '0'' at line 6
+#0 C:\Users\sribh\Desktop\perfume\php-backend\email_queue.php(50): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-15 11:55:22] Exception: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''20' OFFSET '0'' at line 6
+#0 C:\Users\sribh\Desktop\perfume\php-backend\email_queue.php(50): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-16 08:10:51] Error (1024): Failed to update order email_status to SENT: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'email_sent_at' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\email_service.php on line 268
+[2026-06-16 08:10:57] Error (1024): Failed to update order email_status to SENT: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'email_sent_at' in 'field list' in C:\Users\sribh\Desktop\perfume\php-backend\email_service.php on line 268
+[2026-06-16 17:36:37] Exception: SQLSTATE[HY000]: General error: 1364 Field 'cod_fee' doesn't have a default value
+#0 C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\tampering_stress_test.php(47): PDOStatement->execute(Array)
+#1 {main}
+[2026-06-16 17:39:48] Exception: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'gallery_images' in 'field list'
+#0 C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\check_products.php(3): PDO->query('SELECT id, name...')
+#1 {main}
+[2026-06-16 17:43:21] Error (2): Undefined array key "differences" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\tampering_stress_test.php on line 403
+[2026-06-16 17:43:22] Error (2): foreach() argument must be of type array|object, null given in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\tampering_stress_test.php on line 403
+[2026-06-16 17:43:22] Error (2): Undefined array key "differences" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\tampering_stress_test.php on line 418
+[2026-06-16 18:45:47] Error (2): Undefined array key "order_id" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\check_verification_logs.php on line 10
+[2026-06-16 18:45:47] Error (2): Undefined array key "status" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\check_verification_logs.php on line 11
+[2026-06-16 18:45:47] Error (2): Undefined array key "attempted_at" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\check_verification_logs.php on line 12
+[2026-06-16 18:45:47] Error (2): Undefined array key "received_message" in C:\Users\sribh\.gemini\antigravity\brain\16aece3a-6946-4553-b572-31209f74f367\scratch\check_verification_logs.php on line 13

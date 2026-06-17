@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { formatPrice } from '../data/mockData';
+import { formatPrice, computeShipping } from '../data/mockData';
 import { api } from '../services/api';
 
 const STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu & Kashmir'];
@@ -53,7 +53,9 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', address: '', city: '', state: '', pincode: '' });
   const [errors, setErrors] = useState({});
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('alfaras-user') || 'null'));
+  const [emailOption, setEmailOption] = useState(user ? 'registered' : 'another');
+  const [customEmail, setCustomEmail] = useState('');
 
   // Coupon state
   const [couponCode, setCouponCode] = useState('');
@@ -61,8 +63,7 @@ export default function CheckoutPage() {
   const [couponDiscountType, setCouponDiscountType] = useState('percentage');
 
   useEffect(() => {
-    const u = JSON.parse(localStorage.getItem('alfaras-user') || 'null');
-    setUser(u);
+    // Read applied coupon
 
     // Read applied coupon
     try {
@@ -78,7 +79,7 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  const SHIPPING = cartTotal >= 999 ? 0 : 99;
+  const SHIPPING = computeShipping(cartTotal);
   const discount = couponCode
     ? (couponDiscountType === 'percentage'
         ? Math.floor(cartTotal * (couponDiscountVal / 100))
@@ -131,6 +132,14 @@ export default function CheckoutPage() {
     if (!form.city.trim()) e.city = 'City is required';
     if (!form.state) e.state = 'Select a state';
     if (!/^\d{6}$/.test(form.pincode)) e.pincode = 'Enter a valid 6-digit pincode';
+    
+    if (emailOption === 'another') {
+      if (!customEmail.trim()) {
+        e.customEmail = 'Email address is required';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customEmail)) {
+        e.customEmail = 'Enter a valid email address';
+      }
+    }
     return e;
   };
 
@@ -147,7 +156,8 @@ export default function CheckoutPage() {
         address: form,
         items: cartItems,
         couponCode: couponCode || null,
-        couponDiscount: discount
+        couponDiscount: discount,
+        email: emailOption === 'registered' ? user?.email : (emailOption === 'another' ? customEmail : null)
       };
 
       const result = await api.createOrder(orderData);
@@ -159,10 +169,10 @@ export default function CheckoutPage() {
       // Step 2: Format the professional WhatsApp order message
       let productsText = '';
       cartItems.forEach((item, index) => {
-        productsText += `${index + 1}. ${item.product.name} (${item.size.ml}ml)\n   Qty: ${item.quantity}\n   Price: ${formatPrice(item.size.price * item.quantity)}\n\n`;
+        productsText += `${index + 1}. ${item.product.name}\nSize: ${item.size.ml} ml\nQuantity: ${item.quantity}\nUnit Price: ${formatPrice(item.size.price)}\nLine Total: ${formatPrice(item.size.price * item.quantity)}\n\n`;
       });
 
-      const formattedMsg = `🛒 ALFARAS ORDER
+      const formattedMsg = `✦ ALFARAS ORDER
 
 Customer Name:
 ${form.name}
@@ -180,11 +190,20 @@ ${couponCode || 'None'}
 Discount:
 ${formatPrice(discount)}
 
+Subtotal:
+${formatPrice(cartTotal)}
+
+Shipping:
+${formatPrice(SHIPPING)}
+
 Total:
 ${formatPrice(total)}
 
 Order ID:
 #${result.orderId}
+
+Verification Token:
+${result.verificationToken || 'None'}
 
 Please confirm availability, payment details, and shipping information.`;
 
@@ -249,6 +268,89 @@ Please confirm availability, payment details, and shipping information.`;
                   <CheckoutField id="checkout-pincode" label="Pincode" name="pincode" placeholder="400001" half form={form} setForm={setForm} errors={errors} />
                   <div className="flex-1" />
                 </div>
+              </div>
+            </div>
+
+            {/* Section 02: Invoice Email Preferences */}
+            <div className="rounded-2xl p-6 mt-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+              <h2 className="font-semibold mb-6 flex items-center gap-2" style={{ color: 'var(--text-primary)', fontSize: '15px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                <span style={{ color: 'var(--gold)' }}>02</span> Invoice Email Preferences
+              </h2>
+              
+              <div className="flex flex-col gap-4">
+                {user ? (
+                  <>
+                    <label className="flex items-center gap-3 cursor-pointer text-sm" style={{ color: 'var(--text-primary)' }}>
+                      <input 
+                        type="radio" 
+                        name="emailOption" 
+                        value="registered" 
+                        checked={emailOption === 'registered'} 
+                        onChange={() => setEmailOption('registered')}
+                        className="accent-amber-500" 
+                      />
+                      <span>Send invoice to registered email: <strong style={{ color: 'var(--gold)' }}>{user.email}</strong></span>
+                    </label>
+                    
+                    <label className="flex items-center gap-3 cursor-pointer text-sm" style={{ color: 'var(--text-primary)' }}>
+                      <input 
+                        type="radio" 
+                        name="emailOption" 
+                        value="another" 
+                        checked={emailOption === 'another'} 
+                        onChange={() => setEmailOption('another')}
+                        className="accent-amber-500" 
+                      />
+                      <span>Send invoice to a different email address</span>
+                    </label>
+                  </>
+                ) : (
+                  <label className="flex items-center gap-3 cursor-pointer text-sm" style={{ color: 'var(--text-primary)' }}>
+                    <input 
+                      type="radio" 
+                      name="emailOption" 
+                      value="another" 
+                      checked={emailOption === 'another'} 
+                      onChange={() => setEmailOption('another')}
+                      className="accent-amber-500" 
+                    />
+                    <span>Send invoice to my email address</span>
+                  </label>
+                )}
+
+                <label className="flex items-center gap-3 cursor-pointer text-sm" style={{ color: 'var(--text-primary)' }}>
+                  <input 
+                    type="radio" 
+                    name="emailOption" 
+                    value="none" 
+                    checked={emailOption === 'none'} 
+                    onChange={() => setEmailOption('none')}
+                    className="accent-amber-500" 
+                  />
+                  <span>Do not send an email invoice receipt</span>
+                </label>
+
+                {emailOption === 'another' && (
+                  <div className="mt-2 pl-6">
+                    <label className="text-xs font-semibold tracking-widest uppercase mb-2 block" style={{ color: 'var(--text-muted)' }}>
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="hello@example.com"
+                      value={customEmail}
+                      onChange={e => setCustomEmail(e.target.value)}
+                      className="px-4 py-3 rounded-xl text-sm outline-none transition-all w-full md:w-80"
+                      style={{
+                        background: 'var(--bg-card-nest, #1a140b)',
+                        border: `1px solid ${errors.customEmail ? '#EF4444' : 'var(--border)'}`,
+                        color: 'var(--text-primary)',
+                        fontFamily: 'DM Sans, sans-serif',
+                      }}
+                    />
+                    {errors.customEmail && <p className="text-xs mt-1" style={{ color: '#EF4444' }}>{errors.customEmail}</p>}
+                  </div>
+                )}
               </div>
             </div>
           </div>

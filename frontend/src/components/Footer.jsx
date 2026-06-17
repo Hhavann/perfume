@@ -101,11 +101,11 @@ export default function Footer() {
           </h4>
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
-              { label: 'The Oud Chamber', to: '/treasury?chamber=oud', arabic: 'حجرة العود' },
-              { label: 'The Rose Chamber', to: '/treasury?chamber=rose', arabic: 'حجرة الورد' },
-              { label: 'The Amber Chamber', to: '/treasury?chamber=amber', arabic: 'حجرة العنبر' },
-              { label: 'The Musk Chamber', to: '/treasury?chamber=musk', arabic: 'حجرة المسك' },
-              { label: 'Bakhoor Chamber', to: '/treasury?chamber=bakhoor', arabic: 'حجرة البخور' },
+              { label: 'The Oud Chamber', to: '/collection/oud', arabic: 'حجرة العود' },
+              { label: 'The Rose Chamber', to: '/collection/rose', arabic: 'حجرة الورد' },
+              { label: 'The Amber Chamber', to: '/collection/amber', arabic: 'حجرة العنبر' },
+              { label: 'The Musk Chamber', to: '/collection/musk', arabic: 'حجرة المسك' },
+              { label: 'Bakhoor Chamber', to: '/collection/bakhoor', arabic: 'حجرة البخور' },
             ].map(link => (
               <li key={link.to}>
                 <Link
@@ -146,11 +146,9 @@ export default function Footer() {
           </h4>
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
-              { label: 'The Heritage', to: '/heritage' },
-              { label: 'The Incense Routes', to: '/#route' },
+              { label: 'The Heritage', to: '/#manuscript-section' },
               { label: 'Royal Atelier', to: '/quiz' },
               { label: 'Contact the House', to: '/contact' },
-              { label: 'Authenticate an Artifact', to: '/contact' },
             ].map(link => (
               <li key={link.to}>
                 <Link

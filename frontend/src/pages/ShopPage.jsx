@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductsContext';
 import { CHAMBERS } from '../data/mockData';
 import ProductCard from '../components/ProductCard';
+import { decodeDisplayText } from '../utils/textUtils';
 
 export default function ShopPage() {
   const { products, loading } = useProducts();
@@ -30,7 +31,7 @@ export default function ShopPage() {
 
   // Extract unique options dynamically from products to ensure single source of truth
   const scentFamilies = Array.from(new Set(products.flatMap(p => 
-    p.scent_family ? p.scent_family.split(',').map(s => s.trim()) : []
+    p.scent_family ? decodeDisplayText(p.scent_family).split(',').map(s => s.trim()) : []
   ))).filter(Boolean).sort();
 
   const topNotesList = Array.from(new Set(products.flatMap(p => 
@@ -80,7 +81,7 @@ export default function ShopPage() {
 
     // 3. Scent Family Filter (Multi-select OR logic within category)
     if (selectedFamilies.length > 0) {
-      const pFamilies = p.scent_family ? p.scent_family.split(',').map(s => s.trim().toLowerCase()) : [];
+      const pFamilies = p.scent_family ? decodeDisplayText(p.scent_family).split(',').map(s => s.trim().toLowerCase()) : [];
       const hasFamilyMatch = selectedFamilies.some(family => pFamilies.includes(family.toLowerCase()));
       if (!hasFamilyMatch) return false;
     }
@@ -109,11 +110,20 @@ export default function ShopPage() {
     return true;
   });
 
+  const isProdOutOfStock = (p) => {
+    if (p.stock <= 0) return true;
+    if (p.sizes && Array.isArray(p.sizes)) {
+      return p.sizes.every(s => s.stock <= 0 || !!s.outOfStock);
+    }
+    return false;
+  };
+
   const sorted = [...filtered].sort((a, b) => {
-    // Always push out-of-stock products to the bottom
-    const aOOS = (a.stock ?? 1) <= 0 ? 1 : 0;
-    const bOOS = (b.stock ?? 1) <= 0 ? 1 : 0;
-    if (aOOS !== bOOS) return aOOS - bOOS;
+    const aOut = isProdOutOfStock(a);
+    const bOut = isProdOutOfStock(b);
+    if (aOut && !bOut) return 1;
+    if (!aOut && bOut) return -1;
+
     if (sortBy === 'price-asc') return a.price - b.price;
     if (sortBy === 'price-desc') return b.price - a.price;
     if (sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
@@ -262,16 +272,16 @@ export default function ShopPage() {
             {/* Scent Family Multi-select */}
             <div className="mb-6">
               <h4 className="font-cinzel text-[10px] text-text-secondary tracking-widest uppercase mb-3 border-b border-border/10 pb-1">Shop By Scent</h4>
-              <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+              <div className="flex flex-col gap-2 max-h-48 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
                 {scentFamilies.map(family => (
                   <label key={family} className="flex items-center gap-3 text-xs text-text-muted hover:text-parchment cursor-pointer group">
                     <input 
                       type="checkbox" 
                       checked={selectedFamilies.includes(family)}
                       onChange={() => toggleFilter(selectedFamilies, setSelectedFamilies, family)}
-                      className="accent-gold h-3.5 w-3.5 border-border bg-obsidian-3 rounded focus:ring-0 focus:ring-offset-0"
+                      className="accent-gold h-3.5 w-3.5 border-border bg-obsidian-3 rounded focus:ring-0 focus:ring-offset-0 flex-shrink-0"
                     />
-                    <span className="group-hover:translate-x-1 transition-transform duration-200">{family}</span>
+                    <span className="group-hover:translate-x-1 transition-transform duration-200 break-words" style={{ fontFamily: 'var(--font-arabic)', direction: 'rtl' }}>{family}</span>
                   </label>
                 ))}
               </div>
@@ -354,16 +364,16 @@ export default function ShopPage() {
               {/* Scent Family */}
               <div>
                 <h4 className="font-cinzel text-[10px] text-text-secondary tracking-widest uppercase mb-3 border-b border-border/10 pb-1">Shop By Scent</h4>
-                <div className="flex flex-col gap-2 max-h-36 overflow-y-auto pr-2 custom-scrollbar">
+                <div className="flex flex-col gap-2 max-h-36 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
                   {scentFamilies.map(family => (
                     <label key={family} className="flex items-center gap-3 text-xs text-text-muted cursor-pointer">
                       <input 
                         type="checkbox" 
                         checked={selectedFamilies.includes(family)}
                         onChange={() => toggleFilter(selectedFamilies, setSelectedFamilies, family)}
-                        className="accent-gold h-3.5 w-3.5"
+                        className="accent-gold h-3.5 w-3.5 flex-shrink-0"
                       />
-                      <span>{family}</span>
+                      <span style={{ fontFamily: 'var(--font-arabic)', direction: 'rtl' }} className="break-words">{family}</span>
                     </label>
                   ))}
                 </div>

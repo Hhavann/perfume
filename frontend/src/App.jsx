@@ -2,11 +2,13 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { ProductsProvider } from './context/ProductsContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import SkeletonLoader from './components/SkeletonLoader';
+import TawkChat from './components/TawkChat';
 
 // Resilient lazy loader helper to handle dynamic chunk load failures automatically
 const lazyWithRetry = (componentImport) => React.lazy(async () => {
@@ -32,10 +34,27 @@ const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'));
 const CollectionPage = lazyWithRetry(() => import('./pages/CollectionPage'));
+const OrderConfirmationPage = lazyWithRetry(() => import('./pages/OrderConfirmationPage'));
+const PaymentSuccessPage = lazyWithRetry(() => import('./pages/PaymentSuccessPage'));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const element = document.querySelector(hash);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        // Wait a bit for lazy-loaded content to render
+        setTimeout(() => {
+          const el = document.querySelector(hash);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
   return null;
 }
 
@@ -55,13 +74,15 @@ function DefaultLayout({ children }) {
 
 function App() {
   return (
-    <CartProvider>
-      <ProductsProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <DefaultLayout>
-            <Suspense fallback={<SkeletonLoader />}>
-              <Routes>
+    <ThemeProvider>
+      <CartProvider>
+        <ProductsProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <TawkChat />
+            <DefaultLayout>
+              <Suspense fallback={<SkeletonLoader />}>
+                <Routes>
                 <Route path="/"                     element={<HomePage />} />
                 {/* The Treasury — main shop */}
                 <Route path="/treasury"             element={<ShopPage />} />
@@ -81,6 +102,8 @@ function App() {
                 {/* Purchase flow */}
                 <Route path="/cart"                 element={<CartPage />} />
                 <Route path="/checkout"             element={<CheckoutPage />} />
+                <Route path="/order-confirmation"   element={<OrderConfirmationPage />} />
+                <Route path="/payment-success"      element={<PaymentSuccessPage />} />
                 
                 {/* Auth */}
                 <Route path="/login"                element={<AuthPage mode="login" />} />
@@ -93,15 +116,17 @@ function App() {
                 
                 {/* Admin */}
                 <Route path="/admin"                element={<AdminDashboard />} />
+                <Route path="/admin/login"          element={<AuthPage mode="admin-login" />} />
 
                 {/* Catch-all 404 Route */}
                 <Route path="*"                     element={<NotFoundPage />} />
               </Routes>
             </Suspense>
-          </DefaultLayout>
-        </BrowserRouter>
-      </ProductsProvider>
-    </CartProvider>
+            </DefaultLayout>
+          </BrowserRouter>
+        </ProductsProvider>
+      </CartProvider>
+    </ThemeProvider>
   );
 }
 

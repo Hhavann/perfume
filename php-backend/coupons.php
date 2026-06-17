@@ -36,11 +36,12 @@ try {
             respond(['success' => false, 'message' => 'Invalid or inactive coupon code.'], 404);
         }
 
-        // Verify minimum cart amount
+        // Verify minimum cart amount (stored in fils)
         if ($subtotal < (float)$coupon['min_cart_amount']) {
+            $minKwd = number_format((float)$coupon['min_cart_amount'] / FILS_PER_KWD, 3);
             respond([
                 'success' => false, 
-                'message' => 'This coupon requires a minimum purchase of ₹' . number_format((float)$coupon['min_cart_amount'], 0) . '.'
+                'message' => 'This coupon requires a minimum purchase of KWD ' . $minKwd . '.'
             ], 422);
         }
 
@@ -94,9 +95,15 @@ try {
             respond(['success' => false, 'message' => 'Code and a positive discount value are required.'], 400);
         }
 
-        if ($discount_type !== 'percentage' && $discount_type !== 'flat') {
+        if ($discount_type !== 'percentage' && $discount_type !== 'flat' && $discount_type !== 'fixed') {
             respond(['success' => false, 'message' => 'Invalid discount type.'], 400);
         }
+
+        if ($discount_type === 'flat' || $discount_type === 'fixed') {
+            $discount_value = round($discount_value * FILS_PER_KWD);
+            $discount_type = 'flat';
+        }
+        $min_cart_amount = round($min_cart_amount * FILS_PER_KWD);
 
         $stmt = db()->prepare('
             INSERT INTO coupons (code, discount_type, discount_value, min_cart_amount, expiry_date, usage_limit, is_active)

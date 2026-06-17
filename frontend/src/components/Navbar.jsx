@@ -3,15 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 import CartDrawer from './CartDrawer';
+import ThemeToggle from './ThemeToggle';
 import { api } from '../services/api';
 
 const NAV_LINKS = [
   { label: 'The Palace',        path: '/' },
   { label: 'The Treasury',      path: '/treasury' },
-  { label: 'The Heritage',      path: '/heritage' },
+  { label: 'The Heritage',      path: '/#manuscript-section' },
   { label: 'The Caravan',       path: '/treasury?type=bakhoor' },
   { label: 'Royal Atelier',     path: '/quiz' },
-  { label: 'Bakhoor Chamber',   path: '/treasury?chamber=bakhoor' },
 ];
 
 export default function Navbar() {
@@ -150,6 +150,8 @@ export default function Navbar() {
                 <path d="M2 16c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </Link>
+
+            <ThemeToggle />
 
             {!user?.isAdmin && (
               <button

@@ -81,7 +81,7 @@ function FragranceIconsCarousel({ products }) {
   const product = products[current];
 
   return (
-    <section style={{
+    <section className="fragrance-icons-carousel" style={{
       position: 'relative',
       padding: '120px 0 100px',
       background: 'var(--obsidian)',
@@ -131,7 +131,9 @@ function FragranceIconsCarousel({ products }) {
           onMouseEnter={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.22)'; e.currentTarget.style.borderColor = 'var(--gold)'; }}
           onMouseLeave={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.08)'; e.currentTarget.style.borderColor = 'var(--border-bright)'; }}
         >
-          ‹
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12 4L6 10L12 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
         </button>
 
         {/* LEFT GHOST PRODUCT */}
@@ -284,7 +286,9 @@ function FragranceIconsCarousel({ products }) {
           onMouseEnter={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.22)'; e.currentTarget.style.borderColor = 'var(--gold)'; }}
           onMouseLeave={e => { e.currentTarget.style.background = 'rgba(196,155,58,0.08)'; e.currentTarget.style.borderColor = 'var(--border-bright)'; }}
         >
-          ›
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M8 4L14 10L8 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
         </button>
       </div>
 
@@ -578,6 +582,14 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (window.location.hash === '#manuscript-section') {
+      setTimeout(() => {
+        document.getElementById('manuscript-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  }, []);
+
   return (
     <main>
       {/* ══════════════════════════════════════════════
@@ -631,7 +643,7 @@ export default function HomePage() {
             <div className="palace-divider-gem" style={{ opacity: 0.5 }} />
             <div className="palace-divider-gem" style={{ opacity: 0.25 }} />
           </div>
-          <p className="palace-en-title">A L F A R A S</p>
+          <p className="palace-en-title">ALFARAS</p>
           <p className="palace-tagline">"A Fragrance Treasury Lost to Time"</p>
 
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -657,7 +669,6 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="palace-scroll-indicator">Descend</div>
       </section>
 
       {/* ══════════════════════════════════════════════
@@ -721,7 +732,7 @@ export default function HomePage() {
               key={chamber.id}
               className="chamber-card reveal"
               style={{ transitionDelay: `${i * 80}ms` }}
-              onClick={() => navigate(`/treasury?chamber=${chamber.id}`)}
+              onClick={() => navigate(`/collection/${chamber.id}`)}
             >
               <img
                 className="chamber-bg-img"
@@ -751,45 +762,13 @@ export default function HomePage() {
       ══════════════════════════════════════════════ */}
       {products.length > 0 && <FragranceNoteFilter products={products} />}
 
-      {/* ══════════════════════════════════════════════
-          THE INCENSE ROUTE MAP
-      ══════════════════════════════════════════════ */}
-      <IncenseRouteMap />
-
-      {/* ══════════════════════════════════════════════
-          NEW ARRIVALS — RECOVERED ARTIFACTS
-      ══════════════════════════════════════════════ */}
-      <section className="section-pad" style={{ background: 'var(--obsidian-2)' }}>
-        <div className="container">
-          <div className="section-header reveal">
-            <span className="section-eyebrow">Recently Recovered</span>
-            <h2 className="section-title">New Additions to the Treasury</h2>
-            <div className="ornament" style={{ marginTop: 16, marginBottom: 12 }}>
-              <div className="ornament-diamond" />
-            </div>
-            <p className="section-arabic">إضافات جديدة إلى الخزانة</p>
-          </div>
-
-          <div className="artifact-grid" style={{ marginTop: 0 }}>
-            {newArrivals.map((product, i) => (
-              <div key={product.id} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: 64 }}>
-            <Link to="/treasury" className="btn-seal">View All Artifacts</Link>
-          </div>
-        </div>
-      </section>
+    
 
       {/* ══════════════════════════════════════════════
           THE OATH — BRAND STATEMENT
       ══════════════════════════════════════════════ */}
-      <section style={{
+      <section className="oath-section" style={{
         position: 'relative', padding: '160px 32px',
-        background: 'radial-gradient(ellipse at center, #1A1200 0%, var(--obsidian) 70%)',
         textAlign: 'center', overflow: 'hidden',
       }}>
         <div aria-hidden="true" style={{

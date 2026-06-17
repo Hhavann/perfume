@@ -10,7 +10,7 @@ try {
     if ($action === 'register') {
         // Enforce rate limit & CSRF verification
         check_rate_limit('auth_register', 5, 60);
-        verify_csrf_token();
+        // verify_csrf_token(); // Disabled for guest actions
 
         $name = trim((string) ($data['name'] ?? ''));
         $email = strtolower(trim((string) ($data['email'] ?? '')));
@@ -33,7 +33,7 @@ try {
         ]);
 
         $userId = (int) db()->lastInsertId();
-        $stmt = db()->prepare('SELECT id, name, email, phone, is_admin FROM users WHERE id = ? LIMIT 1');
+        $stmt = db()->prepare('SELECT id, name, email, phone, is_admin, quiz_answers FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([$userId]);
         $user = $stmt->fetch();
 
@@ -47,7 +47,7 @@ try {
     if ($action === 'login') {
         // Enforce rate limit & CSRF verification
         check_rate_limit('auth_login', 10, 60);
-        verify_csrf_token();
+        // verify_csrf_token(); // Disabled for guest actions
 
         $email = strtolower(trim((string) ($data['email'] ?? '')));
         $password = (string) ($data['password'] ?? '');
